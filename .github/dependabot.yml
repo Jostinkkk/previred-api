@@ -13,3 +13,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Cambiar de versión de Python (3.12 -> 3.13+) se hace a mano: hay que probar
+      # Playwright y el robot real contra Previred antes de desplegar.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
