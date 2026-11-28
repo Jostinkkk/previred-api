@@ -1,0 +1,63 @@
+# Levantar:  docker compose up -d --build      (las variables salen de .env)
+#
+# Dos formas de publicarlo con HTTPS:
+#   A) Con el Caddy incluido (certificado automático):  COMPOSE_PROFILES=caddy  y  DOMINIO=previred.tudominio.cl
+#   B) Detrás de un proxy que ya tienes:  PROXY_NETWORK=<red de tu proxy>  y  PROXY_EXTERNAL=true;
+#      tu proxy apunta a previred-api:8000 (ver deploy/Caddyfile).
+# Sin nada de eso, la API queda solo en http://127.0.0.1:8000 del servidor.
+name: previred
+
+x-app: &app
+  build: .
+  image: previred-api
+  env_file: .env
+  volumes:
+    - ./data:/app/data
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *app
+    # --forwarded-allow-ips "*": confía en el X-Forwarded-For del proxy (para los límites por IP).
+    # Es seguro porque el puerto 8000 no se publica hacia afuera; no lo expongas sin proxy.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000",
+              "--proxy-headers", "--forwarded-allow-ips", "*"]
+    ports:
+      - "127.0.0.1:${PUERTO_LOCAL:-8000}:8000"
+    networks:
+      default: {}
+      proxy:
+        aliases: [previred-api]
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    init: true        # recoge los procesos de Chromium que quedan colgando
+    shm_size: 1gb     # Chromium usa /dev/shm; el valor por defecto (64 MB) lo hace caerse
+    depends_on: [api] # la API crea/migra la base al arrancar
+
+  caddy:
+    image: caddy:2.11.7
+    profiles: [caddy]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [proxy]
+    depends_on: [api]
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:-previred_proxy}
+    external: ${PROXY_EXTERNAL:-false}
+
+volumes:
+  caddy_data:
+  caddy_config:

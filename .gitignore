@@ -1,0 +1,11 @@
+.env
+data/
+certificados/
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store
+
+# Notas de tu propio servidor (no se suben)
+PRODUCCION.md
+respaldos/

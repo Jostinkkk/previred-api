@@ -1,0 +1,4 @@
+# Respaldo diario a las 07:15 UTC (04:15 en Chile). Copiar a /etc/cron.d/previred-respaldo
+# y cambiar /opt/previred-api por la carpeta donde está el proyecto.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+15 7 * * * root RESPALDO_DIR=/var/backups/previred sh /opt/previred-api/deploy/respaldo.sh >> /var/log/previred-respaldo.log 2>&1

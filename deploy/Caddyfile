@@ -1,0 +1,9 @@
+# Lo usa el servicio "caddy" de docker-compose.yml (COMPOSE_PROFILES=caddy, DOMINIO en .env).
+# Si ya tienes un Caddy, copia este bloque en el tuyo con tu dominio en vez de {$DOMINIO}
+# y conecta la API a su red (PROXY_NETWORK + PROXY_EXTERNAL=true).
+# Los demás encabezados de seguridad (nosniff, X-Frame-Options, CSP…) los pone la app.
+{$DOMINIO} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy previred-api:8000
+}
