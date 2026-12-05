@@ -1,7 +1,7 @@
 # Versiones fijas: cada instalación baja exactamente lo mismo que se probó.
 # Para actualizar: subir el número, correr los tests (y una prueba real del robot) y recién ahí desplegar.
 fastapi==0.165.0
-uvicorn[standard]==0.54.0
+uvicorn[standard]==0.55.0
 sqlalchemy==2.1.9
 pydantic==2.14.4
 cryptography==50.0.2
